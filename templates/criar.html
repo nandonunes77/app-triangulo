@@ -94,9 +94,19 @@
             <!-- Link da Bilheteria -->
             <div>
                 <label for="link_bilheteria" class="block text-sm font-medium text-gray-700 mb-1.5">Link da Bilheteria <span class="text-gray-400">(opcional)</span></label>
-                <input type="url" id="link_bilheteria" name="link_bilheteria"
-                       class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-triangulo-vermelho/30 focus:border-triangulo-vermelho transition-all"
-                       placeholder="https://www.sympla.com.br/seu-evento">
+                <div class="flex gap-2">
+                    <input type="url" id="link_bilheteria" name="link_bilheteria"
+                           class="flex-1 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-triangulo-vermelho/30 focus:border-triangulo-vermelho transition-all"
+                           placeholder="https://www.sympla.com.br/seu-evento">
+                    <button type="button" id="btn-extrair"
+                            class="shrink-0 bg-triangulo-preto hover:bg-gray-800 text-white px-4 py-2.5 rounded-xl transition-colors text-sm font-medium flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Buscar dados
+                    </button>
+                </div>
+                <p id="extrair-status" class="text-xs mt-1.5 hidden"></p>
             </div>
 
             <!-- Descrição -->
@@ -121,4 +131,68 @@
         </form>
     </div>
 </div>
+
+<script>
+document.getElementById('btn-extrair').addEventListener('click', async function() {
+    const url = document.getElementById('link_bilheteria').value.trim();
+    const btn = this;
+    const status = document.getElementById('extrair-status');
+
+    if (!url) {
+        status.textContent = 'Cole uma URL primeiro.';
+        status.className = 'text-xs mt-1.5 text-red-500';
+        status.classList.remove('hidden');
+        return;
+    }
+
+    // Loading state
+    btn.disabled = true;
+    btn.innerHTML = `
+        <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        Buscando...
+    `;
+    status.textContent = 'Extraindo dados da URL...';
+    status.className = 'text-xs mt-1.5 text-gray-500';
+    status.classList.remove('hidden');
+
+    try {
+        const resp = await fetch('/api/extrair?url=' + encodeURIComponent(url));
+        const dados = await resp.json();
+
+        if (dados.sucesso) {
+            // Preenche os campos
+            if (dados.nome) document.getElementById('nome').value = dados.nome;
+            if (dados.data) document.getElementById('data').value = dados.data;
+            if (dados.hora) document.getElementById('hora').value = dados.hora;
+            if (dados.cidade) document.getElementById('cidade').value = dados.cidade;
+            if (dados.estado) document.getElementById('estado').value = dados.estado;
+            if (dados.local) document.getElementById('local').value = dados.local;
+            if (dados.atracoes) document.getElementById('atracoes').value = dados.atracoes;
+            if (dados.descricao) document.getElementById('descricao').value = dados.descricao;
+
+            const campos = [dados.nome, dados.data, dados.local].filter(Boolean).length;
+            status.innerHTML = `<span class="text-green-600">✓ Dados extraídos com sucesso!</span> (${campos} campos preenchidos)`;
+            status.className = 'text-xs mt-1.5';
+        } else {
+            status.innerHTML = `<span class="text-orange-500">⚠ ${dados.erro || 'Não foi possível extrair dados.'}</span> Preencha manualmente.`;
+            status.className = 'text-xs mt-1.5';
+        }
+    } catch (e) {
+        status.innerHTML = '<span class="text-red-500">✗ Erro ao conectar com o servidor.</span>';
+        status.className = 'text-xs mt-1.5';
+    }
+
+    // Reset button
+    btn.disabled = false;
+    btn.innerHTML = `
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Buscar dados
+    `;
+});
+</script>
 {% endblock %}

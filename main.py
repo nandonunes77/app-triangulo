@@ -1,10 +1,11 @@
-from fastapi import FastAPI, Request, Form
-from fastapi.responses import RedirectResponse
+from fastapi import FastAPI, Request, Form, Query
+from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import calendar
 from datetime import datetime, date
 from database import get_conexao, criar_tabela, migrar_tabela, seed_eventos
+from extrator import extrair_evento
 
 app = FastAPI(title="Triângulo Entretenimento")
 
@@ -30,6 +31,22 @@ def startup():
     criar_tabela()
     migrar_tabela()
     seed_eventos()
+
+
+# ─── API ─────────────────────────────────────────────────
+
+
+@app.get("/api/extrair")
+def api_extrair(url: str = Query(...)):
+    """Extrai dados de evento a partir de uma URL de bilheteria."""
+    try:
+        dados = extrair_evento(url)
+        return JSONResponse(content=dados)
+    except Exception as e:
+        return JSONResponse(
+            content={"sucesso": False, "erro": str(e)},
+            status_code=500,
+        )
 
 
 # ─── Páginas ─────────────────────────────────────────────
