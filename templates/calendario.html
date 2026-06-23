@@ -131,8 +131,8 @@
                             <p class="text-sm font-medium text-gray-900 truncate group-hover:text-triangulo-vermelho transition-colors">{{ ev.nome }}</p>
                             <p class="text-xs text-gray-500 truncate">{{ ev.local }}{% if ev.cidade %}, {{ ev.cidade }}{% endif %}</p>
                         </div>
-                        {% if ev.hora %}
-                        <span class="text-xs text-gray-400 shrink-0">{{ ev.hora }}</span>
+                        {% if ev.hora_evento %}
+                        <span class="text-xs text-gray-400 shrink-0">{{ ev.hora_evento }}</span>
                         {% endif %}
                     </a>
                     {% endfor %}

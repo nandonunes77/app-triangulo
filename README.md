@@ -113,12 +113,12 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 # 4. Inicie o servidor
-uvicorn main:app --reload --port 8000
+uvicorn main:app --reload --port 3000
 ```
 
 ### Acessar
 
-Abra no navegador: **http://localhost:8000**
+Abra no navegador: **http://localhost:3000**
 
 ---
 
@@ -132,7 +132,7 @@ GET /api/extrair?url={url_da_bilheteria}
 
 **Exemplo:**
 ```bash
-curl "http://localhost:8000/api/extrair?url=https://www.ticket360.com.br/evento/33224/ingressos-para-victor-e-leo-turne-essencia"
+curl "http://localhost:3000/api/extrair?url=https://www.ticket360.com.br/evento/33224/ingressos-para-victor-e-leo-turne-essencia"
 ```
 
 **Resposta:**
